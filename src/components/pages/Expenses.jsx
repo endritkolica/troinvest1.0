@@ -82,12 +82,16 @@ const CategoryIcon = ({ category }) => {
     }
 };
 
-const formatCategory = (category) => {
+const formatCategory = (category, subCategory) => {
     switch (category) {
         case 'rryma': return 'Rrymë';
         case 'uji': return 'Ujë';
         case 'mbeturinat': return 'Mbeturinat';
-        case 'tatimi': return 'Tatimi në Pronë';
+        case 'tatimi':
+            if (subCategory === 'page') return 'Tatimi në Pagë';
+            if (subCategory === 'fitim') return 'Tatimi në Fitim';
+            if (subCategory === 'shitje') return 'Tatimi në Shitje';
+            return 'Tatimet';
         case 'interneti': return 'Internet';
         case 'mirembajtja': return 'Mirëmbajtja';
         case 'marketingu': return 'Marketing';
@@ -204,7 +208,7 @@ const Expenses = () => {
         <div className="flex-1 h-screen overflow-y-auto bg-background p-8">
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
-                    <img src="/logo.png" alt="Logo" className="h-10 w-auto object-contain" />
+                    <img src="./logo.png" alt="Logo" className="h-10 w-auto object-contain" />
                     <h1 className="text-3xl font-bold text-slate-800">Shpenzimet</h1>
                 </div>
                 <Tooltip text="Shto shpenzim të ri">
@@ -260,7 +264,7 @@ const Expenses = () => {
                             : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                             }`}
                     >
-                        {cat === 'all' ? 'Të Gjitha' : formatCategory(cat)}
+                        {cat === 'all' ? 'Të Gjitha' : (cat === 'tatimi' ? 'Tatimet' : formatCategory(cat))}
                     </button>
                 ))}
             </div>
@@ -286,7 +290,7 @@ const Expenses = () => {
                                         <td className="py-4 px-4">
                                             <div className="flex items-center space-x-3">
                                                 <CategoryIcon category={expense.category} />
-                                                <span className="font-medium text-slate-700">{formatCategory(expense.category)}</span>
+                                                <span className="font-medium text-slate-700">{formatCategory(expense.category, expense.subCategory)}</span>
                                             </div>
                                         </td>
                                         <td className="py-4 px-4 text-slate-600">{expense.description || '-'}</td>
@@ -325,6 +329,7 @@ const Expenses = () => {
 const ExpenseForm = ({ expense, onSave, onCancel }) => {
     const [formData, setFormData] = useState({
         category: expense?.category || 'rryma',
+        subCategory: expense?.subCategory || '',
         amount: expense?.amount || '',
         date: expense?.date || new Date().toISOString().split('T')[0],
         description: expense?.description || '',
@@ -342,21 +347,37 @@ const ExpenseForm = ({ expense, onSave, onCancel }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
             <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Kategoria</label>
-                <select
-                    value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500"
-                    required
-                >
-                    <option value="rryma">Rrymë</option>
-                    <option value="uji">Ujë</option>
-                    <option value="mbeturinat">Mbeturinat</option>
-                    <option value="tatimi">Tatimi në Pronë</option>
-                    <option value="interneti">Internet</option>
-                    <option value="mirembajtja">Mirëmbajtja</option>
-                    <option value="marketingu">Marketing</option>
-                    <option value="tjetër">Tjetër</option>
-                </select>
+                <div className="space-y-3">
+                    <select
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value, subCategory: '' })}
+                        className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                        required
+                    >
+                        <option value="rryma">Rrymë</option>
+                        <option value="uji">Ujë</option>
+                        <option value="mbeturinat">Mbeturinat</option>
+                        <option value="tatimi">Tatimet</option>
+                        <option value="interneti">Internet</option>
+                        <option value="mirembajtja">Mirëmbajtja</option>
+                        <option value="marketingu">Marketing</option>
+                        <option value="tjetër">Tjetër</option>
+                    </select>
+
+                    {formData.category === 'tatimi' && (
+                        <select
+                            value={formData.subCategory}
+                            onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
+                            className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500 bg-slate-50"
+                            required
+                        >
+                            <option value="">Zgjidh llojin e tatimit</option>
+                            <option value="page">Tatimi në Pagë</option>
+                            <option value="fitim">Tatimi në Fitim</option>
+                            <option value="shitje">Tatimi në Shitje</option>
+                        </select>
+                    )}
+                </div>
             </div>
 
             <div>

@@ -72,7 +72,7 @@ const Workers = () => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
@@ -137,6 +137,9 @@ const Workers = () => {
                                     <div>
                                         <h3 className="text-lg font-bold text-slate-800">{worker.name}</h3>
                                         <p className="text-sm text-slate-600">{worker.role}</p>
+                                        <p className="text-sm font-semibold text-slate-700 mt-1">
+                                            {worker.salary ? `€${parseFloat(worker.salary).toFixed(2)}` : 'Pa pagë'}
+                                        </p>
                                     </div>
                                 </div>
                                 <span className={`px-3 py-1 rounded-full text-xs font-semibold ${worker.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
@@ -269,6 +272,13 @@ const Workers = () => {
                                     {selectedWorker.phone}
                                 </div>
                             </div>
+                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 col-span-2">
+                                <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Paga Mujore</label>
+                                <div className="flex items-center gap-2 text-slate-800 font-bold text-lg">
+                                    <span>💰</span>
+                                    {selectedWorker.salary ? `€${parseFloat(selectedWorker.salary).toFixed(2)}` : 'E pacaktuar'}
+                                </div>
+                            </div>
                         </div>
 
                         {/* Contract Section */}
@@ -310,7 +320,7 @@ const Workers = () => {
                 cancelText="Anulo"
                 type="danger"
             />
-        </div>
+        </div >
     );
 };
 
@@ -318,6 +328,7 @@ const WorkerForm = ({ worker, onSave, onCancel }) => {
     const [formData, setFormData] = useState({
         name: worker?.name || '',
         role: worker?.role || '',
+        salary: worker?.salary || '',
         email: worker?.email || '',
         phone: worker?.phone || '',
         status: worker?.status || 'active',
@@ -439,6 +450,19 @@ const WorkerForm = ({ worker, onSave, onCancel }) => {
                         }`}
                 />
                 {errors.role && <p className="mt-1 text-sm text-red-600">{errors.role}</p>}
+            </div>
+            <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Paga Mujore (€)</label>
+                <input
+                    type="number"
+                    step="0.01"
+                    value={formData.salary}
+                    onChange={(e) => {
+                        setFormData({ ...formData, salary: e.target.value });
+                    }}
+                    className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                    placeholder="0.00"
+                />
             </div>
             <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">Email</label>

@@ -40,7 +40,7 @@ const Objectives = () => {
         try {
             const progress = Math.round((formData.current / formData.target) * 100);
             if (selectedObjective) {
-                const updatedObjectives = objectives.map(o => 
+                const updatedObjectives = objectives.map(o =>
                     o.id === selectedObjective.id ? { ...o, ...formData, progress } : o
                 );
                 await updateData('objectives', updatedObjectives);
@@ -73,15 +73,15 @@ const Objectives = () => {
         <div className="flex-1 h-screen overflow-y-auto bg-background p-8">
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
-                    <img 
-                        src="/logo.png" 
-                        alt="TROI INVEST Logo" 
+                    <img
+                        src="./logo.png"
+                        alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
                     <h1 className="text-3xl font-bold text-slate-800">Objektivat</h1>
                 </div>
                 <Tooltip text="Shto objektiv të ri (Ctrl+N)">
-                    <button 
+                    <button
                         onClick={handleAdd}
                         className="px-4 py-2 bg-slate-700 text-white rounded-lg shadow-neumorphic hover:shadow-neumorphic-inset transition-all"
                     >
@@ -105,7 +105,7 @@ const Objectives = () => {
 
             <div className="grid grid-cols-1 gap-6">
                 {objectives.length === 0 ? (
-                    <EmptyState 
+                    <EmptyState
                         icon="🛡️"
                         title="Nuk ka objektiva"
                         message="Nuk ka objektiva të regjistruar. Shtoni një objektiv të ri për të filluar."
@@ -114,72 +114,70 @@ const Objectives = () => {
                     />
                 ) : (
                     objectives.map((objective) => (
-                    <Card key={objective.id}>
-                        <div className="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 className="text-xl font-bold text-slate-800 mb-2">{objective.title}</h3>
-                                <p className="text-sm text-slate-600">Afati: {objective.deadline}</p>
+                        <Card key={objective.id}>
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 className="text-xl font-bold text-slate-800 mb-2">{objective.title}</h3>
+                                    <p className="text-sm text-slate-600">Afati: {objective.deadline}</p>
+                                </div>
+                                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${objective.progress >= 80 ? 'bg-green-100 text-green-700' :
+                                        objective.progress >= 50 ? 'bg-yellow-100 text-yellow-700' :
+                                            'bg-red-100 text-red-700'
+                                    }`}>
+                                    {objective.progress}%
+                                </span>
                             </div>
-                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                objective.progress >= 80 ? 'bg-green-100 text-green-700' :
-                                objective.progress >= 50 ? 'bg-yellow-100 text-yellow-700' :
-                                'bg-red-100 text-red-700'
-                            }`}>
-                                {objective.progress}%
-                            </span>
-                        </div>
-                        <div className="mb-4">
-                            <div className="flex justify-between text-sm text-slate-600 mb-2">
-                                <span>{objective.current}{objective.unit}</span>
-                                <span>{objective.target}{objective.unit}</span>
+                            <div className="mb-4">
+                                <div className="flex justify-between text-sm text-slate-600 mb-2">
+                                    <span>{objective.current}{objective.unit}</span>
+                                    <span>{objective.target}{objective.unit}</span>
+                                </div>
+                                <div className="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+                                    <div
+                                        className={`h-full rounded-full transition-all ${objective.progress >= 80 ? 'bg-green-500' :
+                                                objective.progress >= 50 ? 'bg-yellow-500' :
+                                                    'bg-red-500'
+                                            }`}
+                                        style={{ width: `${objective.progress}%` }}
+                                    ></div>
+                                </div>
                             </div>
-                            <div className="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
-                                <div 
-                                    className={`h-full rounded-full transition-all ${
-                                        objective.progress >= 80 ? 'bg-green-500' :
-                                        objective.progress >= 50 ? 'bg-yellow-500' :
-                                        'bg-red-500'
-                                    }`}
-                                    style={{ width: `${objective.progress}%` }}
-                                ></div>
+                            <div className="flex space-x-2">
+                                <Tooltip text="Edito objektiv">
+                                    <button
+                                        onClick={() => handleEdit(objective)}
+                                        className="flex-1 px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-800 transition-colors text-sm"
+                                    >
+                                        Edito
+                                    </button>
+                                </Tooltip>
+                                <Tooltip text="Shiko detajet">
+                                    <button
+                                        onClick={() => handleDetails(objective)}
+                                        className="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm"
+                                    >
+                                        Detaje
+                                    </button>
+                                </Tooltip>
+                                <Tooltip text="Fshi objektiv">
+                                    <button
+                                        onClick={() => {
+                                            setSelectedObjective(objective);
+                                            setIsDeleteDialogOpen(true);
+                                        }}
+                                        className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
+                                    >
+                                        Fshi
+                                    </button>
+                                </Tooltip>
                             </div>
-                        </div>
-                        <div className="flex space-x-2">
-                            <Tooltip text="Edito objektiv">
-                                <button 
-                                    onClick={() => handleEdit(objective)}
-                                    className="flex-1 px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-800 transition-colors text-sm"
-                                >
-                                    Edito
-                                </button>
-                            </Tooltip>
-                            <Tooltip text="Shiko detajet">
-                                <button 
-                                    onClick={() => handleDetails(objective)}
-                                    className="flex-1 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm"
-                                >
-                                    Detaje
-                                </button>
-                            </Tooltip>
-                            <Tooltip text="Fshi objektiv">
-                                <button 
-                                    onClick={() => {
-                                        setSelectedObjective(objective);
-                                        setIsDeleteDialogOpen(true);
-                                    }}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm"
-                                >
-                                    Fshi
-                                </button>
-                            </Tooltip>
-                        </div>
-                    </Card>
+                        </Card>
                     ))
                 )}
             </div>
 
-            <Modal 
-                isOpen={isAddModalOpen || isEditModalOpen} 
+            <Modal
+                isOpen={isAddModalOpen || isEditModalOpen}
                 onClose={() => {
                     setIsAddModalOpen(false);
                     setIsEditModalOpen(false);
@@ -187,9 +185,9 @@ const Objectives = () => {
                 }}
                 title={selectedObjective ? 'Edito Objektiv' : 'Shto Objektiv të Ri'}
             >
-                <ObjectiveForm 
-                    objective={selectedObjective} 
-                    onSave={handleSave} 
+                <ObjectiveForm
+                    objective={selectedObjective}
+                    onSave={handleSave}
                     onCancel={() => {
                         setIsAddModalOpen(false);
                         setIsEditModalOpen(false);
@@ -198,8 +196,8 @@ const Objectives = () => {
                 />
             </Modal>
 
-            <Modal 
-                isOpen={isDetailsModalOpen} 
+            <Modal
+                isOpen={isDetailsModalOpen}
                 onClose={() => {
                     setIsDetailsModalOpen(false);
                     setSelectedObjective(null);
@@ -225,11 +223,10 @@ const Objectives = () => {
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1">Progresi</label>
                             <div className="w-full bg-slate-200 rounded-full h-4 mt-2">
-                                <div 
-                                    className={`h-full rounded-full ${
-                                        selectedObjective.progress >= 80 ? 'bg-green-500' :
-                                        selectedObjective.progress >= 50 ? 'bg-yellow-500' : 'bg-red-500'
-                                    }`}
+                                <div
+                                    className={`h-full rounded-full ${selectedObjective.progress >= 80 ? 'bg-green-500' :
+                                            selectedObjective.progress >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+                                        }`}
                                     style={{ width: `${selectedObjective.progress}%` }}
                                 ></div>
                             </div>
@@ -306,9 +303,8 @@ const ObjectiveForm = ({ objective, onSave, onCancel }) => {
                         setFormData({ ...formData, title: e.target.value });
                         if (errors.title) setErrors({ ...errors, title: null });
                     }}
-                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                        errors.title ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                    }`}
+                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.title ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                        }`}
                 />
                 {errors.title && <p className="mt-1 text-sm text-red-600">{errors.title}</p>}
             </div>
@@ -322,9 +318,8 @@ const ObjectiveForm = ({ objective, onSave, onCancel }) => {
                             setFormData({ ...formData, target: parseFloat(e.target.value) || 0 });
                             if (errors.target) setErrors({ ...errors, target: null });
                         }}
-                        className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                            errors.target ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                        }`}
+                        className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.target ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                            }`}
                         min="0"
                     />
                     {errors.target && <p className="mt-1 text-sm text-red-600">{errors.target}</p>}
@@ -338,9 +333,8 @@ const ObjectiveForm = ({ objective, onSave, onCancel }) => {
                             setFormData({ ...formData, current: parseFloat(e.target.value) || 0 });
                             if (errors.current) setErrors({ ...errors, current: null });
                         }}
-                        className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                            errors.current ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                        }`}
+                        className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.current ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                            }`}
                         min="0"
                     />
                     {errors.current && <p className="mt-1 text-sm text-red-600">{errors.current}</p>}
@@ -365,9 +359,8 @@ const ObjectiveForm = ({ objective, onSave, onCancel }) => {
                         setFormData({ ...formData, deadline: e.target.value });
                         if (errors.deadline) setErrors({ ...errors, deadline: null });
                     }}
-                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                        errors.deadline ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                    }`}
+                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.deadline ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                        }`}
                 />
                 {errors.deadline && <p className="mt-1 text-sm text-red-600">{errors.deadline}</p>}
             </div>

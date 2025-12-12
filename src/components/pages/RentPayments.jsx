@@ -16,18 +16,36 @@ const RentPayments = () => {
     const { success, info, error } = useToast();
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const currentDate = new Date();
+    const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1);
+    const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
+    const [statusFilter, setStatusFilter] = useState('all');
     const [selectedPayment, setSelectedPayment] = useState(null);
-    const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'paid', 'pending', 'overdue'
 
     if (loading) return <LoadingPage />;
     if (!data) return <div className="p-10">Nuk u gjetën të dhëna.</div>;
 
     const payments = data.payments || [];
 
-    // Filter payments based on status
-    const filteredPayments = statusFilter === 'all'
-        ? payments
-        : payments.filter(p => p.status === statusFilter);
+    // Filter payments based on status and date
+    const filteredPayments = payments.filter(p => {
+        const pDate = new Date(p.dueDate);
+        const matchMonth = (pDate.getMonth() + 1) === parseInt(selectedMonth);
+        const matchYear = pDate.getFullYear() === parseInt(selectedYear);
+        const matchStatus = statusFilter === 'all' || p.status === statusFilter;
+
+        return matchMonth && matchYear && matchStatus;
+    });
+
+    const months = [
+        { value: 1, label: 'Janar' }, { value: 2, label: 'Shkurt' }, { value: 3, label: 'Mars' },
+        { value: 4, label: 'Prill' }, { value: 5, label: 'Maj' }, { value: 6, label: 'Qershor' },
+        { value: 7, label: 'Korrik' }, { value: 8, label: 'Gusht' }, { value: 9, label: 'Shtator' },
+        { value: 10, label: 'Tetor' }, { value: 11, label: 'Nëntor' }, { value: 12, label: 'Dhjetor' }
+    ];
+
+    const currentYear = new Date().getFullYear();
+    const years = Array.from({ length: 2099 - 2023 }, (_, i) => 2024 + i); // From 2024 to 2099
 
     const handleMarkAsPaid = async (paymentId) => {
         try {
@@ -100,10 +118,11 @@ const RentPayments = () => {
         }
     };
 
-    const totalMonthly = payments.reduce((sum, p) => sum + p.amount, 0);
-    const paidAmount = payments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
-    const pendingAmount = payments.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0);
-    const overdueAmount = payments.filter(p => p.status === 'overdue').reduce((sum, p) => sum + p.amount, 0);
+    // Calculate totals based on FILTERED data to reflect the selected month view
+    const totalMonthly = filteredPayments.reduce((sum, p) => sum + p.amount, 0);
+    const paidAmount = filteredPayments.filter(p => p.status === 'paid').reduce((sum, p) => sum + p.amount, 0);
+    const pendingAmount = filteredPayments.filter(p => p.status === 'pending').reduce((sum, p) => sum + p.amount, 0);
+    const overdueAmount = filteredPayments.filter(p => p.status === 'overdue').reduce((sum, p) => sum + p.amount, 0);
 
     // Helpers for display
     const getPropertyName = (p) => p.propertyId ? (getPropertyById(p.propertyId)?.address || 'Pronë e fshirë') : p.property;
@@ -114,7 +133,7 @@ const RentPayments = () => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
@@ -130,9 +149,49 @@ const RentPayments = () => {
                 </Tooltip>
             </div>
 
+            {/* Filter Bar */}
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-8 flex flex-wrap gap-4 items-center justify-between">
+                <div className="flex items-center gap-4">
+                    <div className="flex flex-col">
+                        <label className="text-xs font-bold text-slate-400 uppercase mb-1">Muaji</label>
+                        <select
+                            value={selectedMonth}
+                            onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
+                            className="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-32 p-2.5 font-bold"
+                        >
+                            {months.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
+                        </select>
+                    </div>
+                    <div className="flex flex-col">
+                        <label className="text-xs font-bold text-slate-400 uppercase mb-1">Viti</label>
+                        <select
+                            value={selectedYear}
+                            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                            className="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-24 p-2.5 font-bold"
+                        >
+                            {years.map(y => <option key={y} value={y}>{y}</option>)}
+                        </select>
+                    </div>
+                </div>
+
+                <div className="flex flex-col">
+                    <label className="text-xs font-bold text-slate-400 uppercase mb-1">Statusi</label>
+                    <select
+                        value={statusFilter}
+                        onChange={(e) => setStatusFilter(e.target.value)}
+                        className="bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-40 p-2.5 font-bold"
+                    >
+                        <option value="all">Të gjitha</option>
+                        <option value="paid">✅ Të Paguara</option>
+                        <option value="pending">⏳ Në Pritje</option>
+                        <option value="overdue">⚠️ Të Vonuara</option>
+                    </select>
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 <Card>
-                    <h3 className="text-sm font-bold text-slate-700 uppercase mb-4">Total Mujor</h3>
+                    <h3 className="text-sm font-bold text-slate-700 uppercase mb-4">Total ({months.find(m => m.value === selectedMonth)?.label})</h3>
                     <div className="text-4xl font-bold text-slate-800">€{totalMonthly.toLocaleString()}</div>
                 </Card>
                 <Card>
@@ -151,17 +210,7 @@ const RentPayments = () => {
 
             <Card>
                 <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-xl font-bold text-slate-800">Lista e Pagasave</h2>
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500"
-                    >
-                        <option value="all">Të gjitha</option>
-                        <option value="paid">Të Paguara</option>
-                        <option value="pending">Në Pritje</option>
-                        <option value="overdue">Të Vonuara</option>
-                    </select>
+                    <h2 className="text-xl font-bold text-slate-800">Lista e Pagasave ({filteredPayments.length})</h2>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full">

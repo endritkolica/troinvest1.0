@@ -213,7 +213,7 @@ const Orders = () => {
         <div className="flex-1 h-screen overflow-y-auto bg-background p-8">
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
-                    <img src="/logo.png" alt="Logo" className="h-10 w-auto object-contain" />
+                    <img src="./logo.png" alt="Logo" className="h-10 w-auto object-contain" />
                     <h1 className="text-3xl font-bold text-slate-800">Porositë</h1>
                 </div>
                 <Tooltip text="Shto porosi të re">

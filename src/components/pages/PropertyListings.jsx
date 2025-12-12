@@ -108,7 +108,7 @@ const PropertyListings = () => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
@@ -289,8 +289,8 @@ const PropertyListings = () => {
                                 <button
                                     onClick={() => setFilterRooms('')}
                                     className={`flex-1 px-4 py-2.5 rounded-lg font-medium transition-all ${filterRooms === ''
-                                            ? 'bg-slate-700 text-white shadow-md'
-                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                        ? 'bg-slate-700 text-white shadow-md'
+                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                         }`}
                                 >
                                     Të gjitha
@@ -300,8 +300,8 @@ const PropertyListings = () => {
                                         key={num}
                                         onClick={() => setFilterRooms(num)}
                                         className={`flex-1 px-4 py-2.5 rounded-lg font-medium transition-all ${filterRooms === num
-                                                ? 'bg-blue-600 text-white shadow-md'
-                                                : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+                                            ? 'bg-blue-600 text-white shadow-md'
+                                            : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
                                             }`}
                                     >
                                         {num}

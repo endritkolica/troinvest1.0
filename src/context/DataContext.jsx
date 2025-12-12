@@ -6,7 +6,6 @@ export const useData = () => useContext(DataContext);
 
 const defaultAppData = {
     // Dashboard data
-    orders: 73,
     revenue: 1250,
     profit: 430,
     lowStock: 2,

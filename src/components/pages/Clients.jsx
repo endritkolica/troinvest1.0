@@ -80,7 +80,7 @@ const Clients = () => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />

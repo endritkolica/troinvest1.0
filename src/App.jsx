@@ -15,11 +15,16 @@ import RentPayments from './components/pages/RentPayments';
 import Orders from './components/pages/Orders';
 import Expenses from './components/pages/Expenses';
 import ToastContainer from './components/ToastContainer';
+import { useAuth } from './context/AuthContext';
+import Login from './components/Login';
 
 function App() {
+  const { isAuthenticated, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const formRef = useRef(null);
+
+
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -66,10 +71,22 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-800"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Login />;
+  }
+
   const renderPage = () => {
     switch (currentPage) {
       case 'dashboard':
-        return <Dashboard toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />;
+        return <Dashboard toggleSidebar={() => setSidebarOpen(!sidebarOpen)} setCurrentPage={setCurrentPage} />;
       case 'orders':
         return <Orders />;
       case 'stock':
@@ -93,7 +110,7 @@ function App() {
       case 'rent':
         return <RentPayments />;
       default:
-        return <Dashboard toggleSidebar={() => setSidebarOpen(!sidebarOpen)} />;
+        return <Dashboard toggleSidebar={() => setSidebarOpen(!sidebarOpen)} setCurrentPage={setCurrentPage} />;
     }
   };
 

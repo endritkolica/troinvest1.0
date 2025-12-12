@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 
 const SidebarItem = ({ icon, label, active, onClick, collapsed }) => (
     <div
@@ -13,6 +14,7 @@ const SidebarItem = ({ icon, label, active, onClick, collapsed }) => (
 );
 
 const Sidebar = ({ currentPage, setCurrentPage }) => {
+    const { logout } = useAuth();
     const [collapsed, setCollapsed] = useState(false);
 
     return (
@@ -39,7 +41,7 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
             <div className={`flex flex-col h-full w-64 overflow-hidden transition-opacity duration-200 ${collapsed ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
                 <div className="p-4 flex items-center justify-center flex-shrink-0 h-32">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-24 w-auto object-contain max-w-full"
                     />
@@ -123,6 +125,16 @@ const Sidebar = ({ currentPage, setCurrentPage }) => {
                         active={currentPage === 'rent'}
                         onClick={() => setCurrentPage('rent')}
                     />
+                </div>
+
+                <div className="p-4 border-t border-slate-800 mt-auto">
+                    <button
+                        onClick={logout}
+                        className="flex items-center space-x-3 w-full px-4 py-3 rounded-xl text-red-400 hover:bg-slate-800 hover:text-red-300 transition-all duration-300 group"
+                    >
+                        <span className="text-xl transition-transform group-hover:-translate-x-1">🚪</span>
+                        <span className="font-bold">Dilni</span>
+                    </button>
                 </div>
             </div>
         </div>

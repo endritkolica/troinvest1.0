@@ -36,7 +36,7 @@ const Schedule = () => {
     const handleSave = async (formData) => {
         try {
             if (selectedItem) {
-                const updatedItems = scheduleItems.map(item => 
+                const updatedItems = scheduleItems.map(item =>
                     item.id === selectedItem.id ? { ...item, ...formData } : item
                 );
                 await updateData('scheduleItems', updatedItems);
@@ -69,9 +69,9 @@ const Schedule = () => {
         <div className="flex-1 h-screen overflow-y-auto bg-background p-8">
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
-                    <img 
-                        src="/logo.png" 
-                        alt="TROI INVEST Logo" 
+                    <img
+                        src="./logo.png"
+                        alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
                     <h1 className="text-3xl font-bold text-slate-800">Orari</h1>
@@ -80,7 +80,7 @@ const Schedule = () => {
                     <button className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors">
                         Muaji
                     </button>
-                    <button 
+                    <button
                         onClick={handleAdd}
                         className="px-4 py-2 bg-slate-700 text-white rounded-lg shadow-neumorphic hover:shadow-neumorphic-inset transition-all"
                     >
@@ -114,9 +114,8 @@ const Schedule = () => {
                         todaySchedule.map((item) => (
                             <div key={item.id} className="flex items-center justify-between p-4 rounded-lg bg-slate-50 hover:shadow-neumorphic-inset transition-all">
                                 <div className="flex items-center space-x-4">
-                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold ${
-                                        item.type === 'work' ? 'bg-green-600' : 'bg-yellow-600'
-                                    }`}>
+                                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold ${item.type === 'work' ? 'bg-green-600' : 'bg-yellow-600'
+                                        }`}>
                                         {item.worker.split(' ').map(n => n[0]).join('')}
                                     </div>
                                     <div>
@@ -128,7 +127,7 @@ const Schedule = () => {
                                         )}
                                     </div>
                                 </div>
-                                <button 
+                                <button
                                     onClick={() => handleEdit(item)}
                                     className="px-4 py-2 text-sm text-blue-600 hover:text-blue-800 font-medium"
                                 >
@@ -137,7 +136,7 @@ const Schedule = () => {
                             </div>
                         ))
                     ) : (
-                        <EmptyState 
+                        <EmptyState
                             icon="🕒"
                             title="Nuk ka orar për sot"
                             message="Nuk ka orar të planifikuar për ditën e sotme."
@@ -168,16 +167,15 @@ const Schedule = () => {
                                         {item.type === 'work' ? `${item.start} - ${item.end}` : 'Pushim'}
                                     </td>
                                     <td className="py-4 px-4">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                                            item.type === 'work' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                                        }`}>
+                                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${item.type === 'work' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
+                                            }`}>
                                             {item.type === 'work' ? 'Punë' : 'Pushim'}
                                         </span>
                                     </td>
                                     <td className="py-4 px-4">
                                         <div className="flex space-x-2">
                                             <Tooltip text="Edito orar">
-                                                <button 
+                                                <button
                                                     onClick={() => handleEdit(item)}
                                                     className="text-blue-600 hover:text-blue-800 text-sm font-medium"
                                                 >
@@ -185,7 +183,7 @@ const Schedule = () => {
                                                 </button>
                                             </Tooltip>
                                             <Tooltip text="Fshi orar">
-                                                <button 
+                                                <button
                                                     onClick={() => {
                                                         setSelectedItem(item);
                                                         setIsDeleteDialogOpen(true);
@@ -204,8 +202,8 @@ const Schedule = () => {
                 </div>
             </Card>
 
-            <Modal 
-                isOpen={isAddModalOpen || isEditModalOpen} 
+            <Modal
+                isOpen={isAddModalOpen || isEditModalOpen}
                 onClose={() => {
                     setIsAddModalOpen(false);
                     setIsEditModalOpen(false);
@@ -213,9 +211,9 @@ const Schedule = () => {
                 }}
                 title={selectedItem ? 'Edito Orar' : 'Shto Orar të Ri'}
             >
-                <ScheduleForm 
-                    item={selectedItem} 
-                    onSave={handleSave} 
+                <ScheduleForm
+                    item={selectedItem}
+                    onSave={handleSave}
                     onCancel={() => {
                         setIsAddModalOpen(false);
                         setIsEditModalOpen(false);
@@ -296,9 +294,8 @@ const ScheduleForm = ({ item, onSave, onCancel }) => {
                         setFormData({ ...formData, worker: e.target.value });
                         if (errors.worker) setErrors({ ...errors, worker: null });
                     }}
-                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                        errors.worker ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                    }`}
+                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.worker ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                        }`}
                 />
                 {errors.worker && <p className="mt-1 text-sm text-red-600">{errors.worker}</p>}
             </div>
@@ -311,9 +308,8 @@ const ScheduleForm = ({ item, onSave, onCancel }) => {
                         setFormData({ ...formData, date: e.target.value });
                         if (errors.date) setErrors({ ...errors, date: null });
                     }}
-                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                        errors.date ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                    }`}
+                    className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.date ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                        }`}
                 />
                 {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date}</p>}
             </div>
@@ -339,9 +335,8 @@ const ScheduleForm = ({ item, onSave, onCancel }) => {
                                 setFormData({ ...formData, start: e.target.value });
                                 if (errors.start) setErrors({ ...errors, start: null, end: null });
                             }}
-                            className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                                errors.start ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                            }`}
+                            className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.start ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                                }`}
                         />
                         {errors.start && <p className="mt-1 text-sm text-red-600">{errors.start}</p>}
                     </div>
@@ -354,9 +349,8 @@ const ScheduleForm = ({ item, onSave, onCancel }) => {
                                 setFormData({ ...formData, end: e.target.value });
                                 if (errors.end) setErrors({ ...errors, end: null });
                             }}
-                            className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
-                                errors.end ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
-                            }`}
+                            className={`w-full px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${errors.end ? 'border-red-300 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-500'
+                                }`}
                         />
                         {errors.end && <p className="mt-1 text-sm text-red-600">{errors.end}</p>}
                     </div>

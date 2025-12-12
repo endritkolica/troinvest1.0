@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useData } from '../context/DataContext';
 import LoadingSpinner, { LoadingPage } from './LoadingSpinner';
 import Tooltip from './Tooltip';
@@ -22,21 +22,37 @@ const StatCard = ({ title, value, icon, color, subtext }) => (
     </Card>
 );
 
-const Dashboard = ({ toggleSidebar }) => {
+const Dashboard = ({ toggleSidebar, setCurrentPage }) => {
     const { data, loading, getClientById, getPropertyById } = useData();
 
     if (loading) return <LoadingPage />;
     if (!data) return <div className="p-10">Nuk u gjetën të dhëna.</div>;
 
-    const properties = data.properties || [];
-    const payments = data.payments || [];
-    const appointments = data.appointments || [];
-    const orders = data.orders || [];
-    const bonuses = data.bonuses || [];
+    const properties = Array.isArray(data.properties) ? data.properties : [];
+    const payments = Array.isArray(data.payments) ? data.payments : [];
+    const appointments = Array.isArray(data.appointments) ? data.appointments : [];
+    const orders = Array.isArray(data.orders) ? data.orders : [];
+    const bonuses = Array.isArray(data.bonuses) ? data.bonuses : [];
+    const expenses = Array.isArray(data.expenses) ? data.expenses : [];
 
     // --- Calculations ---
+    const [ordersTimeFrame, setOrdersTimeFrame] = useState('daily'); // 'daily' | 'monthly'
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+
     const today = new Date().toISOString().split('T')[0];
-    const todayOrders = orders.filter(o => o.date === today);
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth();
+
+    const isCurrentMonth = (dateStr) => {
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    };
+
+    const relevantOrders = orders.filter(o => {
+        if (ordersTimeFrame === 'daily') return o.date === today;
+        return isCurrentMonth(o.date);
+    });
 
     // 1. Properties Available
     const availableProperties = properties.filter(p => p.status === 'available').length;
@@ -62,20 +78,14 @@ const Dashboard = ({ toggleSidebar }) => {
         .filter(p => p.status === 'overdue')
         .slice(0, 5);
 
-    // 6. Daily Orders by Country
-    const kosoveOrders = todayOrders.filter(o => o.country === 'Kosove').length;
-    const shqiperiOrders = todayOrders.filter(o => o.country === 'Shqiperi').length;
-    const maqedoniOrders = todayOrders.filter(o => o.country === 'Maqedoni').length;
+    // 6. Orders by Country
+    const kosoveOrders = relevantOrders.filter(o => o.country === 'Kosove').length;
+    const shqiperiOrders = relevantOrders.filter(o => o.country === 'Shqiperi').length;
+    const maqedoniOrders = relevantOrders.filter(o => o.country === 'Maqedoni').length;
 
     // 8. Monthly Finances
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth(); // 0-11
+    // currentYear/Month and isCurrentMonth moved up
 
-    const isCurrentMonth = (dateStr) => {
-        if (!dateStr) return false;
-        const d = new Date(dateStr);
-        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-    };
 
     // Income: Rent (Paid) + Orders
     const monthlyRentIncome = payments
@@ -90,7 +100,7 @@ const Dashboard = ({ toggleSidebar }) => {
 
     const totalMonthlyIncome = monthlyRentIncome + monthlyOrderIncome;
 
-    const expenses = data.expenses || [];
+
 
     // Expenses: Bonuses + General Expenses
     const monthlyBonuses = bonuses
@@ -101,14 +111,20 @@ const Dashboard = ({ toggleSidebar }) => {
         .filter(e => isCurrentMonth(e.date))
         .reduce((sum, e) => sum + (parseFloat(e.amount) || 0), 0);
 
-    const monthlyExpenses = monthlyBonuses + monthlyGeneralExpenses;
+    // Calculate Monthly Salaries for Active Workers
+    const workers = data.workers || [];
+    const monthlyWorkerSalaries = workers
+        .filter(w => w.status === 'active')
+        .reduce((sum, w) => sum + (parseFloat(w.salary) || 0), 0);
+
+    const monthlyExpenses = monthlyBonuses + monthlyGeneralExpenses + monthlyWorkerSalaries;
 
     const monthlyBalance = totalMonthlyIncome - monthlyExpenses;
 
-    // 7. Daily Orders by Platform
-    const facebookOrders = todayOrders.filter(o => o.source === 'facebook').length;
-    const instagramOrders = todayOrders.filter(o => o.source === 'instagram').length;
-    const webOrders = todayOrders.filter(o => !o.source || o.source === 'web').length;
+    // 7. Orders by Platform
+    const facebookOrders = relevantOrders.filter(o => o.source === 'facebook').length;
+    const instagramOrders = relevantOrders.filter(o => o.source === 'instagram').length;
+    const webOrders = relevantOrders.filter(o => !o.source || o.source === 'web').length;
 
     // Helpers for display names
     const getClientName = (id) => (getClientById && getClientById(id))?.name || 'Klient i panjohur';
@@ -136,7 +152,7 @@ const Dashboard = ({ toggleSidebar }) => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-12 w-auto object-contain"
                     />
@@ -156,11 +172,52 @@ const Dashboard = ({ toggleSidebar }) => {
             </div>
 
             {/* KPI Grid */}
+            <div className="flex justify-start mb-4">
+                <div className="relative">
+                    <button
+                        onClick={() => setIsFilterOpen(!isFilterOpen)}
+                        className="flex items-center space-x-2 bg-white px-4 py-2 rounded-xl shadow-sm hover:shadow-md transition-all border border-slate-200 text-slate-700 font-medium"
+                    >
+                        <span>{ordersTimeFrame === 'daily' ? '📅 Sot (Ditore)' : '🗓️ Ky Muaj (Mujore)'}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" className={`h-4 w-4 transition-transform ${isFilterOpen ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    {isFilterOpen && (
+                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden z-20 animate-fadeIn">
+                            <button
+                                onClick={() => { setOrdersTimeFrame('daily'); setIsFilterOpen(false); }}
+                                className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-slate-50 transition-colors flex items-center space-x-2 ${ordersTimeFrame === 'daily' ? 'text-blue-600 bg-blue-50' : 'text-slate-600'}`}
+                            >
+                                <span>📅</span>
+                                <span>Ditore (Sot)</span>
+                            </button>
+                            <button
+                                onClick={() => { setOrdersTimeFrame('monthly'); setIsFilterOpen(false); }}
+                                className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-slate-50 transition-colors flex items-center space-x-2 ${ordersTimeFrame === 'monthly' ? 'text-blue-600 bg-blue-50' : 'text-slate-600'}`}
+                            >
+                                <span>🗓️</span>
+                                <span>Mujore (Ky Muaj)</span>
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                {/* Daily Orders Card */}
-                <Card className="flex flex-col justify-between p-6">
-                    <div className="flex items-center justify-between mb-4">
-                        <p className="text-sm font-bold text-slate-500 uppercase">Porositë Ditore</p>
+                {/* Orders Card */}
+                <Card className="flex flex-col justify-between p-6 relative overflow-hidden">
+                    {/* Background decoration */}
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-32 w-32" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-4 relative z-10">
+                        <p className="text-sm font-bold text-slate-500 uppercase">
+                            {ordersTimeFrame === 'daily' ? 'Porositë Ditore' : 'Porositë Mujore'}
+                        </p>
                         <div className="p-2 rounded-full bg-blue-100 text-blue-600">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -170,21 +227,21 @@ const Dashboard = ({ toggleSidebar }) => {
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
                             <div className="flex items-center">
-                                <img src="/kosovo.svg" alt="Kosovo" className="w-6 h-6 mr-2 object-contain" />
+                                <img src="./kosovo.svg" alt="Kosovo" className="w-6 h-6 mr-2 object-contain" />
                                 <span className="text-slate-600 text-sm">Kosovë</span>
                             </div>
                             <span className="font-bold text-slate-800">{kosoveOrders}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <div className="flex items-center">
-                                <img src="/albania.svg" alt="Albania" className="w-6 h-6 mr-2 object-contain" />
+                                <img src="./albania.svg" alt="Albania" className="w-6 h-6 mr-2 object-contain" />
                                 <span className="text-slate-600 text-sm">Shqipëri</span>
                             </div>
                             <span className="font-bold text-slate-800">{shqiperiOrders}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <div className="flex items-center">
-                                <img src="/macedonia.svg" alt="Macedonia" className="w-6 h-6 mr-2 object-contain" />
+                                <img src="./macedonia.svg" alt="Macedonia" className="w-6 h-6 mr-2 object-contain" />
                                 <span className="text-slate-600 text-sm">Maqedoni</span>
                             </div>
                             <span className="font-bold text-slate-800">{maqedoniOrders}</span>
@@ -193,7 +250,9 @@ const Dashboard = ({ toggleSidebar }) => {
                 </Card>
                 <Card className="flex flex-col justify-between p-6">
                     <div className="flex items-center justify-between mb-4">
-                        <p className="text-sm font-bold text-slate-500 uppercase">Porositë sipas Platformës</p>
+                        <p className="text-sm font-bold text-slate-500 uppercase">
+                            {ordersTimeFrame === 'daily' ? 'Porositë sipas Platformës (Sot)' : 'Porositë sipas Platformës (Ky Muaj)'}
+                        </p>
                         <div className="p-2 rounded-full bg-purple-100 text-purple-600">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -233,23 +292,23 @@ const Dashboard = ({ toggleSidebar }) => {
                 <Card className="flex flex-col justify-between p-6">
                     <h3 className="text-sm font-bold text-slate-500 uppercase mb-4">Financat Mujore</h3>
                     <div className="space-y-4">
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center w-full">
                             <div className="flex items-center">
                                 <div className="p-2 bg-green-100 text-green-600 rounded-full mr-3">
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>
                                 </div>
                                 <span className="text-sm text-slate-600">Të Hyra</span>
                             </div>
-                            <span className="font-bold text-green-600">€{totalMonthlyIncome.toLocaleString()}</span>
+                            <span className="font-bold text-green-600 ml-4">€{totalMonthlyIncome.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center w-full">
                             <div className="flex items-center">
                                 <div className="p-2 bg-red-100 text-red-600 rounded-full mr-3">
                                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
                                 </div>
                                 <span className="text-sm text-slate-600">Shpenzime</span>
                             </div>
-                            <span className="font-bold text-red-600">€{monthlyExpenses.toLocaleString()}</span>
+                            <span className="font-bold text-red-600 ml-4">€{monthlyExpenses.toLocaleString()}</span>
                         </div>
                         <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
                             <span className="text-xs font-bold text-slate-400 uppercase">Bilanci</span>
@@ -338,7 +397,7 @@ const Dashboard = ({ toggleSidebar }) => {
                             <p className="text-sm text-slate-500 italic">Nuk ka pagesa të vonuara. Bravo!</p>
                         )}
                         <div className="mt-4 pt-4 border-t border-slate-100 text-center">
-                            <a href="#" className="text-sm text-blue-600 font-medium hover:underline">Shiko të gjitha pagesat →</a>
+                            <button onClick={() => setCurrentPage('rent')} className="text-sm text-blue-600 font-medium hover:underline focus:outline-none">Shiko të gjitha pagesat →</button>
                         </div>
                     </Card>
 

@@ -89,7 +89,7 @@ const Stock = () => {
             <div className="flex justify-between items-center mb-8">
                 <div className="flex items-center space-x-4">
                     <img
-                        src="/logo.png"
+                        src="./logo.png"
                         alt="TROI INVEST Logo"
                         className="h-10 w-auto object-contain"
                     />
@@ -125,8 +125,8 @@ const Stock = () => {
                             <button
                                 onClick={() => setPriceType('net')}
                                 className={`flex-1 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 ${priceType === 'net'
-                                        ? 'bg-blue-600 text-white shadow-lg transform scale-105'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-blue-600 text-white shadow-lg transform scale-105'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                     }`}
                             >
                                 Neto
@@ -134,8 +134,8 @@ const Stock = () => {
                             <button
                                 onClick={() => setPriceType('gross')}
                                 className={`flex-1 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 ${priceType === 'gross'
-                                        ? 'bg-purple-600 text-white shadow-lg transform scale-105'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                    ? 'bg-purple-600 text-white shadow-lg transform scale-105'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                                     }`}
                             >
                                 Bruto

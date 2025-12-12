@@ -10,13 +10,13 @@ fs.ensureDirSync(DATA_DIR);
 
 // Default data if file doesn't exist
 const defaultData = {
-    orders: 73,
+    orders: [],
     revenue: 1250,
     profit: 430,
     lowStock: 2,
     plannedViewings: 4,
     monthlyRent: 650,
-    monthlyPerformance: [10, 15, 12, 20, 18, 25, 22], // Dummy data
+    monthlyPerformance: [10, 15, 12, 20, 18, 25, 22],
     ordersByDay: [
         { day: 'SEP', value: 12 },
         { day: 'NST', value: 15 },
@@ -26,7 +26,15 @@ const defaultData = {
         { day: 'SEP', value: 18 },
         { day: 'GBO', value: 22 },
     ],
-    monthlyTarget: 45
+    monthlyTarget: 45,
+    properties: [],
+    clients: [],
+    appointments: [],
+    payments: [],
+    bonuses: [],
+    expenses: [],
+    workers: [],
+    stockItems: []
 };
 
 function createWindow() {
